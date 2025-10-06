@@ -1,0 +1,12 @@
+version: '3.8'
+
+services:
+  bakery-bot:
+    build: .
+    environment:
+      - VK_GROUP_ID=${VK_GROUP_ID}
+      - VK_TOKEN=${VK_TOKEN}
+      - DATABASE_URL=sqlite:///data/bakery.db
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
