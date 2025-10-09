@@ -22,7 +22,7 @@ class VKBakeryBot:
         self.longpoll = VkBotLongPoll(self.vk_session, group_id)
 
         self.db = DatabaseRepository(Config.DATABASE_URL)
-        self.states = UserStateManager()
+        self.states = UserStateManager(self.db)
         self.message_handler = MessageHandler(self.db)
 
         logger.info(f"Бот инициализирован для группы {group_id}")
@@ -44,19 +44,14 @@ class VKBakeryBot:
             logger.error(f"Ошибка отправки: {e}")
 
     def handle_message(self, user_id, text, payload=None):
-        """Обработка сообщения через обработчики"""
+        """Обработка сообщения через обработчики с состояниями"""
         try:
-            current_state = self.states.get_state(user_id)
-
             response = self.message_handler.handle(
                 user_id=user_id,
                 message=text,
                 payload=payload,
-                current_state=current_state
+                current_state=None
             )
-
-            if response.new_state:
-                self.states.set_state(user_id, response.new_state)
 
             self.send_message(user_id, response.message, response.keyboard)
 

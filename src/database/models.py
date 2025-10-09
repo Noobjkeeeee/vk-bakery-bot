@@ -1,4 +1,6 @@
-from sqlalchemy import Column, Integer, String, Text, Float, ForeignKey
+from datetime import datetime
+from sqlalchemy import func
+from sqlalchemy import Column, Integer, String, Text, Float, ForeignKey, DateTime
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import relationship
 
@@ -26,3 +28,13 @@ class Product(Base):
     category_id = Column(Integer, ForeignKey('categories.id'))
 
     category = relationship("Category", back_populates="products")
+
+
+class UserState(Base):
+    __tablename__ = 'user_states'
+
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, nullable=False, unique=True, index=True)
+    state = Column(String(50), nullable=False, default='start')
+    created_at = Column(DateTime, default=func.now())
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
